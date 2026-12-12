@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (never commit patient or large dataset files)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.dcm
+*.nii
+*.nii.gz
+
+# Model weights (store in S3 / Releases instead)
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.joblib
+*.bin
+
+# Outputs
+outputs/
+logs/
+*.log
+.DS_Store
