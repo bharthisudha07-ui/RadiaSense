@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: radiasense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: radiasense
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: { context: .., dockerfile: deployment/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg2://radiasense:${POSTGRES_PASSWORD}@db:5432/radiasense
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      AUTH_ENABLED: "true"
+    volumes: ["../models:/app/models:ro"]
+    ports: ["8000:8000"]
+    depends_on: [db]
+  frontend:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes: ["../frontend:/app"]
+    command: sh -c "pip install gradio requests pillow numpy && python app.py"
+    environment: { RADIASENSE_API: "http://api:8000" }
+    ports: ["7860:7860"]
+    depends_on: [api]
+volumes:
+  pgdata:
